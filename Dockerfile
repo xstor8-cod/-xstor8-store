@@ -9,14 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# COPY requirements.txt /app/
-# RUN pip install --no-cache-dir -r requirements.txt
-
 COPY server.py /app/
 COPY static /app/static
 
 RUN mkdir -p /data
-VOLUME /data
 
 EXPOSE 8080
 CMD ["python3", "server.py"]
