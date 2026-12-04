@@ -9,7 +9,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# إذا كان عندك ملف requirements.txt في المستودع فكّ التعليق عن السطرين التاليين:
 # COPY requirements.txt /app/
 # RUN pip install --no-cache-dir -r requirements.txt
 
