@@ -10,9 +10,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY server.py /app/
-COPY static /app/static
-
-RUN mkdir -p /data
+RUN mkdir -p /app/static /data
+COPY admin.css admin.html admin.js app.js index.html style.css \
+     codm.png esign.png favicon.png favicon.svg logo.png logo.svg pool.png wm-logo.png wm-pattern.jpg \
+     /app/static/
 
 EXPOSE 8080
 CMD ["python3", "server.py"]
