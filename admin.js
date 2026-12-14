@@ -244,7 +244,7 @@ async function vMore() {
     const st = await api('stats'); badges.req = st.new_requests; badges.orders = st.orders_by_status.new || 0; setBadges();
     const item = (k, ic, t, d, n) => '<div class="card tap row sb" data-a="sub" data-s="' + k + '"><div><b>' + ic + ' ' + t + '</b><div class="muted">' + d + '</div></div>' + (n ? '<span class="st new">' + n + '</span>' : '<span>‹</span>') + '</div>';
     return view('<h2>المزيد</h2>' + item('coupons', '🏷️', 'كوبونات الخصم', 'إنشاء وإدارة الكوبونات') + item('sales', '🔥', 'عروض الخصم', 'خصم بنسبة مئوية على منتجات أو أقسام') + item('requests', '✉️', 'الطلبات الخاصة وعروض الحسابات', 'طلبات العملاء الواردة', st.new_requests) +
-      item('delivery', '📦', 'التسليم والحسابات', 'كود التفعيل بعد الشراء + مخزون الحسابات (إيميل/باسورد/ملاحظة)') + item('auctions', '🔨', 'المزاد', 'إضافة عناصر وتحديد الفتح والإغلاق وقيمة المزايدة') + item('codes', '🎟️', 'أكواد شحن الرصيد', 'إنشاء أكواد عشوائية بمبلغ تحدده ليشحن بها الزبون رصيده') + item('members', '👤', 'أرصدة الزبائن', 'عدد الحسابات والأرصدة وسجل كل زبون وبحث بالـ ID') + item('sections', '🗂️', 'الأقسام', 'الأقسام الرئيسية والفرعية وصورها') + item('settings', '⚙️', 'إعدادات المتجر', 'التواصل، العملة، الشروط، البريد، الشعار') + item('backup', '💾', 'النسخ الاحتياطي والتصدير', 'تنزيل نسخة كاملة أو ملف الطلبات') + item('account', '🔐', 'حسابي', 'تغيير اسم المستخدم وكلمة المرور') +
+      item('delivery', '📦', 'التسليم والحسابات', 'كود التفعيل بعد الشراء + مخزون الحسابات (إيميل/باسورد/ملاحظة)') + item('auctions', '🔨', 'المزاد', 'إضافة عناصر وتحديد الفتح والإغلاق وقيمة المزايدة') + item('codes', '🎟️', 'أكواد شحن الرصيد', 'إنشاء أكواد عشوائية بمبلغ تحدده ليشحن بها الزبون رصيده') + item('members', '👤', 'أرصدة الزبائن', 'عدد الحسابات والأرصدة وسجل كل زبون وبحث بالـ ID') + item('sections', '🗂️', 'الأقسام', 'الأقسام الرئيسية والفرعية وصورها') + item('settings', '⚙️', 'إعدادات المتجر', 'التواصل، العملة، الشروط، البريد، الشعار') + item('backup', '💾', 'النسخ الاحتياطي والتصدير', 'تنزيل نسخة كاملة أو ملف الطلبات') + item('loginlog', '🛡️', 'محاولات الدخول', 'من حاول الدخول، من وين، وأي جهاز — بدون كلمات المرور') + item('account', '🔐', 'حسابي', 'تغيير اسم المستخدم وكلمة المرور') +
       '<button class="btn red block" data-a="logout">تسجيل الخروج</button>');
   }
   const back = '<button class="btn ghost sm" data-a="tab" data-t="more">‹ رجوع</button>';
@@ -273,8 +273,44 @@ async function vMore() {
   if (sub === 'settings') { const s = await api('settings'); return view(back + '<h2>إعدادات المتجر</h2>' + settingsForm(s)); }
   if (sub === 'backup') { const d = await api('backups'); return view(back + '<h2>النسخ الاحتياطي</h2><div class="ok">يُنشأ نسخ احتياطي تلقائي كل 24 ساعة (يُحتفظ بآخر 14 نسخة) على الخادم. نزّل نسخة دورياً إلى جهازك للأمان.</div><div class="row wrap2"><button class="btn" data-a="bknew">＋ إنشاء نسخة الآن</button><a class="btn ghost" href="/api/admin/export/orders.csv">⬇️ تصدير الطلبات CSV</a></div><br>' +
     (d.length ? d.map(b => '<div class="card row sb"><div><b class="ltr">' + e(b.name) + '</b><div class="muted">' + e(b.time) + ' • ' + (b.size / 1024).toFixed(0) + ' KB</div></div><a class="btn ghost sm" href="/api/admin/backups/' + e(b.name) + '">تنزيل</a></div>').join('') : '<div class="empty">لا توجد نسخ</div>')); }
+  if (sub === 'loginlog') return vLoginLog(back);
   if (sub === 'account') return view(back + '<h2>حسابي</h2><form class="card" data-f="chpw">' + pwFields(true) + '<br><button class="btn" type="submit">تغيير</button></form>');
 }
+async function vLoginLog(back) {
+  const d = await api('login-log');
+  const row = r => {
+    const kindLbl = r.kind === 'admin' ? 'لوحة الإدارة' : 'حساب عميل';
+    const st = r.success ? '<span class="st completed">نجح</span>' : '<span class="st closed">فشل</span>';
+    const q = ((r.username || '') + ' ' + (r.ip || '') + ' ' + (r.device || '')).toLowerCase();
+    return '<div class="card llrow" data-q="' + e(q) + '" data-k="' + r.kind + '"><div class="row sb"><b class="ltr">' + e(r.username || '—') + '</b>' + st + '</div>' +
+      '<div class="muted">' + kindLbl + ' • ' + e(r.device || 'غير معروف') + '</div>' +
+      '<div class="muted ltr" style="direction:ltr;text-align:right">IP: ' + e(r.ip || '—') + '</div>' +
+      '<div class="muted">' + e(r.created_at || '') + ' UTC</div></div>';
+  };
+  return view(back + '<h2>محاولات الدخول</h2>' +
+    '<p class="muted" style="margin:0 0 12px">آخر 400 محاولة دخول للوحة الإدارة وحسابات العملاء: الاسم/الإيميل المُدخَل، عنوان IP، نوع الجهاز والمتصفح، والنتيجة — بدون أي تخزين لكلمات المرور.</p>' +
+    '<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost sm" data-a="llfilter" data-k="all">الكل</button><button class="btn ghost sm" data-a="llfilter" data-k="admin">لوحة الإدارة</button><button class="btn ghost sm" data-a="llfilter" data-k="member">حسابات العملاء</button></div>' +
+    '<input class="i" id="llsearch" type="search" placeholder="بحث بالإيميل/الاسم أو IP أو الجهاز" autocomplete="off" style="margin-bottom:12px">' +
+    '<div id="lllist">' + (d.length ? d.map(row).join('') : '<div class="empty">لا توجد محاولات مسجّلة بعد</div>') + '</div><div class="empty" id="llnone" style="display:none">لا توجد نتائج</div>');
+}
+let llKind = 'all';
+function llApply() {
+  const qi = document.getElementById('llsearch');
+  const q = qi ? qi.value.trim().toLowerCase() : '';
+  let n = 0;
+  document.querySelectorAll('#lllist .llrow').forEach(r => {
+    const okK = llKind === 'all' || r.dataset.k === llKind;
+    const okQ = !q || r.dataset.q.indexOf(q) > -1;
+    const ok = okK && okQ; r.style.display = ok ? '' : 'none'; if (ok) n++;
+  });
+  const z = document.getElementById('llnone'); if (z) z.style.display = n ? 'none' : '';
+}
+document.addEventListener('input', ev => { if (ev.target.id === 'llsearch') llApply(); });
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a="llfilter"]'); if (!el) return;
+  llKind = el.dataset.k; llApply();
+});
+
 function settingsForm(s) {
   const f = (k, l, ltr, ph) => '<label class="f">' + l + '</label><input class="i' + (ltr ? ' ltr' : '') + '" name="' + k + '" value="' + e(s[k]) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   return '<form data-f="settings"><div class="card"><h3>الهوية</h3>' + f('store_name', 'اسم المتجر') + f('tagline_ar', 'الوصف المختصر (عربي)') + f('tagline_en', 'الوصف المختصر (إنجليزي)', 1) + f('announcement_ar', 'شريط إعلان أعلى الموقع (عربي، اتركه فارغاً لإخفائه)') + f('announcement_en', 'شريط الإعلان (إنجليزي)', 1) +
